@@ -1,8 +1,8 @@
 "use client";
 
-import { postCard } from "@/features/card/actions";
-import { Deck } from "@/features/deck/types";
-import { PostCardFormData } from "@/features/card/types";
+import { createCard } from "@/features/card/actions";
+import type { DeckDetail } from "@/features/deck/types";
+import type { CardValuesInput } from "@/features/card/types";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,43 +10,30 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
 type Props = {
-  deck: Deck;
+  deck: DeckDetail;
 };
 
 export default function CreateCardPage({ deck }: Props) {
   // 各カード属性ごとにcardFieldIdとcontentを持つ
-  const [formData, setFormData] = useState<PostCardFormData>({
-    deckId: deck.id,
-    values: deck.cardFields.map((field) => ({
-      cardFieldId: field.id, // 各フィールドのIDをセット
-      content: "",
-    })),
-  });
+  const emptyValues = (): CardValuesInput =>
+    deck.cardFields.map((field) => ({ cardFieldId: field.id, content: "" }));
+  const [values, setValues] = useState<CardValuesInput>(emptyValues);
 
-  const handleFieldChange = (index: number, value: string) => {
-    const newValues = [...formData.values]; // 現在の値をコピー
-    newValues[index] = { ...newValues[index], content: value }; // 該当フィールドのみ更新
-    setFormData((prev) => ({
-      ...prev,
-      values: newValues,
-    }));
+  const handleFieldChange = (index: number, content: string) => {
+    setValues((prev) =>
+      prev.map((value, i) => (i === index ? { ...value, content } : value)),
+    );
   };
 
   const handleSubmit = async (e: FormEvent<Element>) => {
     e.preventDefault();
 
-    const { error } = await postCard(formData);
-    if (!error) {
-      // フォームをリセット
-      setFormData({
-        deckId: deck.id,
-        values: deck.cardFields.map((field) => ({
-          cardFieldId: field.id,
-          content: "",
-        })),
-      });
-
+    const result = await createCard(deck.id, values);
+    if (result.ok) {
+      setValues(emptyValues()); // フォームをリセット
       toast.success("カードを作成しました");
+    } else {
+      toast.error(result.message);
     }
   };
 
@@ -58,7 +45,7 @@ export default function CreateCardPage({ deck }: Props) {
           <Input
             id={`field-${field.id}`}
             type="text"
-            value={formData.values[idx].content}
+            value={values[idx]?.content ?? ""}
             onChange={(e) => handleFieldChange(idx, e.target.value)}
             className="w-full"
           />

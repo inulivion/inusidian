@@ -1,17 +1,17 @@
 "use server";
 
-import { fetcher } from "@/util/fetcher";
+import { api, toResult } from "@/lib/api";
 
-// 正解
-export async function reviewSuccess(cardId: number, answerTime: number) {
-  return await fetcher.post(`/cards/review/${cardId}/success`, {
-    answerTime,
-  });
-}
-
-// 不正解
-export async function reviewFailure(cardId: number, answerTime: number) {
-  return await fetcher.post(`/cards/review/${cardId}/failure`, {
-    answerTime,
-  });
+export async function recordReview(
+  deckId: string,
+  cardId: string,
+  result: "success" | "failure",
+  answerTime: number,
+) {
+  return toResult(
+    api.decks[":deckId"].cards[":cardId"].reviews.$post({
+      param: { deckId, cardId },
+      json: { result, answerTime },
+    }),
+  );
 }

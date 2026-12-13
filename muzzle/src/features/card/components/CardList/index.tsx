@@ -1,6 +1,6 @@
 "use client";
 
-import { Deck } from "@/features/deck/types";
+import type { DeckDetail } from "@/features/deck/types";
 import { convertDate } from "@/util/convertDate";
 import { useRouter } from "next/navigation";
 import {
@@ -12,9 +12,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-export default function CardList({ deck }: { deck: Deck }) {
+export default function CardList({ deck }: { deck: DeckDetail }) {
   const router = useRouter();
-  const handleOpen = (cardId: number) => {
+  const handleOpen = (cardId: string) => {
     router.push(`/decks/${deck.id}/cards/${cardId}`);
   };
 
@@ -24,7 +24,7 @@ export default function CardList({ deck }: { deck: Deck }) {
         <TableHeader className="sticky top-0 z-1 border-b">
           <TableRow>
             <TableHead className="w-[80%] sm:w-auto">
-              {deck.cardFields[0].fieldName}
+              {deck.cardFields[0]?.fieldName}
             </TableHead>
             <TableHead className="hidden sm:table-cell">連続正解数</TableHead>
             <TableHead className="w-[20%] sm:w-auto">復習間隔</TableHead>
@@ -41,7 +41,7 @@ export default function CardList({ deck }: { deck: Deck }) {
               onClick={() => handleOpen(card.id)}
             >
               <TableCell className="max-w-0 truncate font-bold">
-                {card.cardValues[0].content}
+                {card.cardValues[0]?.content}
               </TableCell>
               <TableCell className="hidden sm:table-cell">
                 {card.successCount}回

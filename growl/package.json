@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@10.29.3",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "CLOUDFLARE_DEV_REGISTRY_PATH=.wrangler/dev-registry wrangler dev",
     "deploy:dev": "wrangler deploy --env dev",
     "deploy:prod": "wrangler deploy --env prod",
     "db:generate": "drizzle-kit generate",

@@ -1,15 +1,15 @@
 import { Calendar } from "@/features/charts/components/Calendar";
 import { PieChart } from "@/features/charts/components/PieCharts";
 import { Tooltips } from "@/features/charts/components/Tooltips";
-import {
+import type {
   CardSuccessDistributionEntry,
   LearningHistoryEntry,
 } from "@/features/charts/types";
 import { DeckTable } from "@/features/deck/components/DeckTable";
-import { Deck } from "@/features/deck/types";
+import type { DeckSummary } from "@/features/deck/types";
 
 type Props = {
-  decks: Deck[];
+  decks: DeckSummary[];
   learningHistory: LearningHistoryEntry[];
   cardDistribution: CardSuccessDistributionEntry[];
   studiedDays: number[];
@@ -29,14 +29,14 @@ export default function HomePage({
     <div className="mb-5">
       <DeckTable decks={decks} />
 
-      <div className="flex flex-col md:flex-row items-stretch w-full mb-6 gap-6">
-        <div className="flex-1 min-w-0">
+      <div className="mb-6 flex w-full flex-col items-stretch gap-6 md:flex-row">
+        <div className="min-w-0 flex-1">
           <Tooltips data={learningHistory} />
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <PieChart data={cardDistribution} />
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <Calendar
             initialStudiedDays={studiedDays}
             initialYear={currentYear}

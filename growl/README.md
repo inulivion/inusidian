@@ -23,7 +23,7 @@ src/
 ```sh
 pnpm install
 pnpm db:migrate:local   # ローカル D1 にマイグレーション適用
-pnpm dev                # wrangler dev（ローカル D1）
+pnpm dev                # wrangler dev（ローカル D1）。muzzle と同じ dev registry を使う
 pnpm test               # vitest（Workers ランタイム + ローカル D1）
 pnpm typecheck
 

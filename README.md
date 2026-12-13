@@ -7,7 +7,7 @@ inusidian
 ├─ .github/workflows
 ├─ growl    # バックエンド（Hono + D1 on Cloudflare Workers）
 ├─ leash    # スクリプト用
-├─ muzzle   # フロントエンド
+├─ muzzle   # フロントエンド（Next.js on vinext / Cloudflare Workers）
 └─ README.md
 ```
 
@@ -19,6 +19,14 @@ pnpm --dir muzzle install
 ```
 
 コミット時に `.githooks/pre-commit` が growl / muzzle の staged ファイルを各パッケージの Prettier で整形する。
+
+## ローカル開発
+
+```sh
+pnpm --dir growl db:migrate:local
+pnpm --dir growl dev    # ターミナル 1
+pnpm --dir muzzle dev   # ターミナル 2（http://localhost:3000）
+```
 
 ## コマンド
 

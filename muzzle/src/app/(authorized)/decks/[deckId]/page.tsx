@@ -5,16 +5,12 @@ import Link from "next/link";
 import { getDeck } from "@/features/deck/api";
 
 type Params = {
-  params: Promise<{ deckId: number }>;
+  params: Promise<{ deckId: string }>;
 };
 
 export default async function Deck({ params }: Params) {
   const { deckId } = await params;
-  const deckResponse = await getDeck(deckId);
-
-  if (deckResponse.error) return;
-
-  const deck = deckResponse.body;
+  const deck = await getDeck(deckId);
 
   return (
     <>
@@ -70,7 +66,7 @@ export default async function Deck({ params }: Params) {
         </div>
       </div>
 
-      <CardList deck={deckResponse.body} />
+      <CardList deck={deck} />
     </>
   );
 }

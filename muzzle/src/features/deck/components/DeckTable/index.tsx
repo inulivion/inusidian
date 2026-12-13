@@ -6,7 +6,7 @@ import { BookOpen } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Deck } from "../../types";
+import type { DeckSummary } from "../../types";
 import {
   Table,
   TableBody,
@@ -18,7 +18,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 
 export type DeckTableProps = {
-  decks: Deck[];
+  decks: DeckSummary[];
 };
 
 export const DeckTable = ({ decks }: DeckTableProps) => {
@@ -63,12 +63,12 @@ export const DeckTable = ({ decks }: DeckTableProps) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  {deck.dueCardCount && deck.dueCardCount > 0
+                  {deck.dueCardCount > 0
                     ? "残り" + deck.dueCardCount + "枚"
                     : "復習済み"}
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                  {deck.cardCount || 0}枚
+                  {deck.cardCount}枚
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   {convertDate(deck.createdAt)}

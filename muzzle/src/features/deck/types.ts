@@ -1,51 +1,17 @@
-import { Card, CardField } from "../card/types";
+import type { InferRequestType, InferResponseType } from "hono/client";
+import type { api } from "@/lib/api";
 
-export type Deck = {
-  id: number;
-  deckName: string;
-  deckDescription: string;
-  createdAt: string;
-  cards: Card[];
-  cardFields: CardField[];
-  cardCount?: number;
-  dueCardCount?: number;
-};
+type Decks = typeof api.decks;
+type DeckById = Decks[":deckId"];
 
-export type PostDeckFormData = {
-  deckId?: number;
-  deckName: string;
-  deckDescription: string;
-  cardFields: {
-    fieldName: string;
-    fieldType: string;
-  }[];
-};
+/** デッキ一覧の1件（cardCount / dueCardCount を含む） */
+export type DeckSummary = InferResponseType<Decks["$get"], 200>[number];
 
-export type IODeckData = {
-  deckInfo: {
-    deckName: string;
-    deckDescription: string;
-    createdAt: string;
-    updatedAt: string;
-    cardFields: {
-      fieldName: string;
-      fieldType: string;
-    }[];
-  };
-  cards: {
-    successCount: number;
-    reviewInterval: number;
-    nextReviewDate: string;
-    cardCreatedAt: string;
-    cardUpdatedAt: string;
-    fieldValues: {
-      fieldName: string;
-      content: string;
-    }[];
-    cardLogs: {
-      answerTime: number;
-      nextReviewInterval: number;
-      createdAt: string;
-    }[];
-  }[];
-};
+/** デッキの詳細（フィールドとカードを含む） */
+export type DeckDetail = InferResponseType<DeckById["$get"], 200>;
+
+export type CreateDeckInput = InferRequestType<Decks["$post"]>["json"];
+export type UpdateDeckInput = InferRequestType<DeckById["$patch"]>["json"];
+
+/** エクスポート / インポートの JSON */
+export type DeckIo = InferRequestType<Decks["import"]["$post"]>["json"];

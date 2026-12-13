@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { useEffect, useState } from "react";
-import { getStudiedDays } from "../../api";
+import { fetchStudiedDays } from "../../actions";
 
 function generateCalendar(year: number, month: number) {
   const firstDay = new Date(year, month, 1);
@@ -38,9 +38,10 @@ export const Calendar = ({
   const [studiedDays, setStudiedDays] = useState<number[]>(initialStudiedDays);
 
   useEffect(() => {
-    getStudiedDays(year, month + 1) // JSの月は0始まり、バックエンドは1始まり
-      .then((res) => setStudiedDays(res.body?.studiedDays ?? []))
-      .catch(console.error);
+    // JSの月は0始まり、バックエンドは1始まり
+    fetchStudiedDays(year, month + 1).then((result) => {
+      if (result.ok) setStudiedDays(result.data.studiedDays);
+    });
   }, [year, month]);
 
   const days = generateCalendar(year, month);
@@ -55,10 +56,10 @@ export const Calendar = ({
     <Card className="h-full gap-0">
       <CardContent>
         {/* ヘッダー */}
-        <div className="flex justify-between items-center mb-4">
+        <div className="mb-4 flex items-center justify-between">
           <button
             onClick={() => changeMonth(-1)}
-            className="px-3 py-1 border rounded"
+            className="rounded border px-3 py-1"
           >
             ←
           </button>
@@ -69,14 +70,14 @@ export const Calendar = ({
 
           <button
             onClick={() => changeMonth(1)}
-            className="px-3 py-1 border rounded"
+            className="rounded border px-3 py-1"
           >
             →
           </button>
         </div>
 
         {/* 曜日 */}
-        <div className="grid grid-cols-7 text-center text-sm font-medium mb-2">
+        <div className="mb-2 grid grid-cols-7 text-center text-sm font-medium">
           <div>日</div>
           <div>月</div>
           <div>火</div>
@@ -94,7 +95,7 @@ export const Calendar = ({
             return (
               <div
                 key={i}
-                className="h-8 flex items-center justify-center border rounded relative"
+                className="relative flex h-8 items-center justify-center rounded border"
               >
                 {day && (
                   <>

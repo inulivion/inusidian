@@ -1,7 +1,8 @@
 import { deleteCard, updateCard } from "@/features/card/actions";
-import { Card } from "@/features/card/types";
-import { PostCardFormData } from "@/features/card/types";
-import { FormEvent, useEffect, useState } from "react";
+import type { Card, CardValuesInput } from "@/features/card/types";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,103 +20,103 @@ export default function CardModal({
 }: {
   open: boolean;
   handleClose: () => void;
-  card: Card | undefined;
+  card: Card;
 }) {
-  const [formData, setFormData] = useState<PostCardFormData>({
-    cardId: 0,
-    deckId: 0,
-    values: [],
-  });
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="w-[80%] p-6 md:w-[800px]">
+        <DialogHeader>
+          <DialogTitle>カード編集</DialogTitle>
+        </DialogHeader>
+        {/* DialogContent は閉じるとアンマウントされるので、開くたびにカードの値でフォームを初期化する */}
+        <CardEditForm card={card} handleClose={handleClose} />
+      </DialogContent>
+    </Dialog>
+  );
+}
 
-  // cardプロパティが変更されたときにformDataを更新
-  useEffect(() => {
-    if (card) {
-      setFormData({
-        cardId: card.id,
-        deckId: card.deckId,
-        values: card.cardValues.map((value) => ({
-          cardFieldId: value.field.id,
-          content: value.content,
-        })),
-      });
-    }
-  }, [card]);
+function CardEditForm({
+  card,
+  handleClose,
+}: {
+  card: Card;
+  handleClose: () => void;
+}) {
+  const router = useRouter();
+  const [values, setValues] = useState<CardValuesInput>(() =>
+    card.cardValues.map((value) => ({
+      cardFieldId: value.field.id,
+      content: value.content,
+    })),
+  );
 
-  const handleFieldChange = (index: number, value: string) => {
-    const newValues = [...formData.values]; // 現在の値をコピー
-    newValues[index] = { ...newValues[index], content: value }; // 該当フィールドのみ更新
-    setFormData((prev) => ({
-      ...prev,
-      values: newValues,
-    }));
+  const handleFieldChange = (index: number, content: string) => {
+    setValues((prev) =>
+      prev.map((value, i) => (i === index ? { ...value, content } : value)),
+    );
   };
 
   // カード編集
   const handleSubmit = async (e: FormEvent<Element>) => {
     e.preventDefault();
 
-    const { error } = await updateCard(formData);
-    if (!error) {
-      handleClose();
+    const result = await updateCard(card.deckId, card.id, values);
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
     }
+    handleClose();
+    router.refresh();
   };
 
   // カード削除
-  const handleDelete = async (id: number) => {
+  const handleDelete = async () => {
     const confirm = window.confirm("本当に削除しますか？");
     if (!confirm) return;
-    await deleteCard(id);
+    const result = await deleteCard(card.deckId, card.id);
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
+    }
     handleClose();
+    router.push(`/decks/${card.deckId}`);
   };
 
-  if (card === undefined) return null;
-
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="w-[80%] md:w-[800px] p-6">
-        <DialogHeader>
-          <DialogTitle>カード編集</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {card.cardValues.map((value, idx) => (
-            <div key={value.id} className="flex flex-col gap-1">
-              <Label htmlFor={`field-${value.id}`}>
-                {value.field.fieldName}
-              </Label>
-              <Input
-                id={`field-${value.id}`}
-                type="text"
-                value={formData.values[idx]?.content || ""}
-                onChange={(e) => handleFieldChange(idx, e.target.value)}
-                className="w-full"
-              />
-            </div>
-          ))}
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {card.cardValues.map((value, idx) => (
+        <div key={value.field.id} className="flex flex-col gap-1">
+          <Label htmlFor={`field-${value.field.id}`}>
+            {value.field.fieldName}
+          </Label>
+          <Input
+            id={`field-${value.field.id}`}
+            type="text"
+            value={values[idx]?.content ?? ""}
+            onChange={(e) => handleFieldChange(idx, e.target.value)}
+            className="w-full"
+          />
+        </div>
+      ))}
 
-          <div className="flex justify-between">
-            <Button
-              buttonDesign="secondary"
-              onClick={() => handleDelete(card.id)}
-              type="button"
-            >
-              削除
-            </Button>
-            <div className="flex gap-1">
-              <Button
-                buttonDesign="secondary"
-                variant="outlined"
-                onClick={handleClose}
-                type="button"
-              >
-                戻る
-              </Button>
-              <Button buttonDesign="secondary" type="submit">
-                保存
-              </Button>
-            </div>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <div className="flex justify-between">
+        <Button buttonDesign="secondary" onClick={handleDelete} type="button">
+          削除
+        </Button>
+        <div className="flex gap-1">
+          <Button
+            buttonDesign="secondary"
+            variant="outlined"
+            onClick={handleClose}
+            type="button"
+          >
+            戻る
+          </Button>
+          <Button buttonDesign="secondary" type="submit">
+            保存
+          </Button>
+        </div>
+      </div>
+    </form>
   );
 }

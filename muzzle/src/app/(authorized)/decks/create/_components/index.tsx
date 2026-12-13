@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { Heading } from "@/components/ui/heading";
-import { importDeck } from "@/features/deck/actions";
-import { postDeck } from "@/features/deck/actions";
+import { createDeck, importDeck } from "@/features/deck/actions";
+import { toast } from "sonner";
 import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormInput } from "@/components/ui/form-input";
@@ -40,12 +40,15 @@ export default function CreateDeckPage() {
         throw new Error("無効なファイル形式です");
       }
 
-      const { body } = await importDeck(importData);
-      if (body) {
-        router.push(`/decks/${body.id}`);
+      const result = await importDeck(importData);
+      if (result.ok) {
+        router.push(`/decks/${result.data.id}`);
+      } else {
+        toast.error(result.message);
       }
     } catch (error) {
       console.error("インポートエラー:", error);
+      toast.error("ファイルを読み込めませんでした");
     }
   };
 
@@ -68,9 +71,11 @@ export default function CreateDeckPage() {
       cardFields: cardFields,
     };
 
-    const { body } = await postDeck(submitData);
-    if (body) {
-      router.push(`/decks/${body.id}`);
+    const result = await createDeck(submitData);
+    if (result.ok) {
+      router.push(`/decks/${result.data.id}`);
+    } else {
+      toast.error(result.message);
     }
   };
 
@@ -80,7 +85,7 @@ export default function CreateDeckPage() {
         デッキ新規作成
       </Heading>
 
-      <div className="flex justify-start md:justify-end mb-2">
+      <div className="mb-2 flex justify-start md:justify-end">
         <form onSubmit={(e) => e.preventDefault()}>
           <input
             ref={fileInputRef}
@@ -100,16 +105,16 @@ export default function CreateDeckPage() {
         </form>
       </div>
 
-      <div className="mb-4 p-6 bg-white rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.1)]">
+      <div className="mb-4 rounded-2xl bg-white p-6 shadow-[0_20px_40px_rgba(0,0,0,0.1)]">
         <Heading variant="h2" className="mb-2">
           デッキを作成
         </Heading>
-        <p className="mb-4 text-sm text-muted-foreground">
+        <p className="text-muted-foreground mb-4 text-sm">
           デッキを手動で作成する場合はこちらから作成してください。
         </p>
 
         <form onSubmit={handleSubmit}>
-          <div className="flex flex-col gap-4 mb-6">
+          <div className="mb-6 flex flex-col gap-4">
             <FormInput
               label="デッキ名*"
               type="text"
@@ -136,7 +141,7 @@ export default function CreateDeckPage() {
             フィールドを設定
           </Heading>
 
-          <div className="flex flex-col md:flex-row gap-6 mb-6">
+          <div className="mb-6 flex flex-col gap-6 md:flex-row">
             <FieldArraySection
               fields={frontFields.fields}
               labelPrefix="フィールド表"
@@ -146,7 +151,7 @@ export default function CreateDeckPage() {
               onRemoveField={frontFields.removeField}
             />
 
-            <div className="border-t md:border-t-0 md:border-l border-border my-4 md:my-0" />
+            <div className="border-border my-4 border-t md:my-0 md:border-t-0 md:border-l" />
 
             <FieldArraySection
               fields={backFields.fields}

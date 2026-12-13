@@ -7,8 +7,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Card } from "@/features/card/types";
-import { reviewFailure, reviewSuccess } from "@/features/review/actions";
+import type { Card } from "@/features/card/types";
+import { recordReview } from "@/features/review/actions";
 import Congratulations from "./Congratulations";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -16,7 +16,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Card as CardUi } from "@/components/ui/card";
 
-export default function ReviewPage({ data }: { data: Card[] }) {
+export default function ReviewPage({
+  deckId,
+  data,
+}: {
+  deckId: string;
+  data: Card[];
+}) {
   const [dueCards, setDueCards] = useState<Card[]>([]);
   const [dueCard, setDueCard] = useState<Card | null>();
   const [accordionValue, setAccordionValue] = useState<string>("");
@@ -44,22 +50,25 @@ export default function ReviewPage({ data }: { data: Card[] }) {
     }
   }, [dueCards]);
 
+  // 回答を記録する。失敗したら false
+  const record = async (card: Card, result: "success" | "failure") => {
+    if (!startTime) return false;
+    const answerTime = (Date.now() - startTime.getTime()) / 1000;
+    const response = await recordReview(deckId, card.id, result, answerTime);
+    if (!response.ok) toast.error(response.message);
+    return response.ok;
+  };
+
   // 問題正解時
-  const success = async (id: number) => {
-    if (!dueCard || !startTime) return;
-    const endTime = new Date();
-    const answerTime = (endTime.getTime() - startTime.getTime()) / 1000;
-    await reviewSuccess(id, answerTime);
-    setDueCards(dueCards.filter((rc) => rc.id !== id)); //正解した問題を除外
+  const success = async (card: Card) => {
+    if (!(await record(card, "success"))) return;
+    setDueCards(dueCards.filter((rc) => rc.id !== card.id)); //正解した問題を除外
     setAccordionValue("");
   };
 
   // 問題不正解時
   const failure = async () => {
-    if (!dueCard || !startTime) return;
-    const endTime = new Date();
-    const answerTime = (endTime.getTime() - startTime.getTime()) / 1000;
-    await reviewFailure(dueCard.id, answerTime);
+    if (!dueCard || !(await record(dueCard, "failure"))) return;
     setNextReviewCard();
     setAccordionValue("");
     toast.error("残念！");
@@ -73,7 +82,7 @@ export default function ReviewPage({ data }: { data: Card[] }) {
     <div className="flex flex-col items-center justify-center">
       <div
         className="mb-4 flex w-full cursor-pointer items-center gap-2 text-[#9E9E9E]"
-        onClick={() => router.push(`/decks/${dueCard.deckId}`)}
+        onClick={() => router.push(`/decks/${deckId}`)}
       >
         <ArrowLeft className="h-5 w-5" />
         <span>デッキに戻る</span>
@@ -138,7 +147,7 @@ export default function ReviewPage({ data }: { data: Card[] }) {
                   <Button
                     buttonDesign="secondary"
                     variant="outlined"
-                    onClick={() => success(dueCard.id)}
+                    onClick={() => success(dueCard)}
                     className="w-[100px]"
                   >
                     簡単

@@ -1,14 +1,14 @@
-export type LearningHistoryEntry = {
-  date: string;
-  newCards: number;
-  reviewedCards: number;
-};
+import type { InferResponseType } from "hono/client";
+import type { api } from "@/lib/api";
 
-export type CardSuccessDistributionEntry = {
-  successCount: number;
-  cardsCount: number;
-};
+type Stats = typeof api.stats;
 
-export type StudiedDaysResponse = {
-  studiedDays: number[];
-};
+export type LearningHistoryEntry = InferResponseType<
+  Stats["learning-history"]["$get"],
+  200
+>[number];
+
+export type CardSuccessDistributionEntry = InferResponseType<
+  Stats["card-distribution"]["$get"],
+  200
+>[number];

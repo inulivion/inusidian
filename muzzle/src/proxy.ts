@@ -38,10 +38,11 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
+     * - api (growl への転送。Bearer トークンで認証する)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico, sitemap.xml, robots.txt (metadata files)
      */
-    "/((?!_next/static|_next/image|favicon.ico|apple-icon.png|sitemap.xml|robots.txt|manifest.json).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|apple-icon.png|sitemap.xml|robots.txt|manifest.json).*)",
   ],
 };

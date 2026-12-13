@@ -1,16 +1,9 @@
-import { fetcher } from "@/util/fetcher";
+import "server-only";
 
-// カードを取得
-export async function getCard(id: number) {
-  return await fetcher.get(`/cards/${id}`);
-}
+import { api, query } from "@/lib/api";
 
-// 次のカードIDを取得
-export async function getNextCardId(deckId: number, cardId: number) {
-  return await fetcher.get(`/cards/next/${deckId}/${cardId}`);
-}
-
-// 前のカードIDを取得
-export async function getPrevCardId(deckId: number, cardId: number) {
-  return await fetcher.get(`/cards/prev/${deckId}/${cardId}`);
+export async function getCard(deckId: string, cardId: string) {
+  return query(
+    api.decks[":deckId"].cards[":cardId"].$get({ param: { deckId, cardId } }),
+  );
 }

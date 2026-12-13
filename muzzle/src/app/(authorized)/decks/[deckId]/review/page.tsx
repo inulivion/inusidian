@@ -1,15 +1,13 @@
 import ReviewPage from "@/app/(authorized)/decks/[deckId]/review/_components";
-import { getReviewCards } from "@/features/review/api";
+import { getDueCards } from "@/features/review/api";
 
 type Params = {
-  params: Promise<{ deckId: number }>;
+  params: Promise<{ deckId: string }>;
 };
 
 export default async function Review({ params }: Params) {
   const { deckId } = await params;
-  const response = await getReviewCards(deckId);
+  const cards = await getDueCards(deckId);
 
-  if (response.error) return;
-
-  return <ReviewPage data={response.body} />;
+  return <ReviewPage deckId={deckId} data={cards} />;
 }
