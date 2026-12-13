@@ -6,10 +6,11 @@
 inusidian
 ├─ .github/workflows
 ├─ growl    # バックエンド（Hono + D1 on Cloudflare Workers）
-├─ leash    # スクリプト用
 ├─ muzzle   # フロントエンド（Next.js on vinext / Cloudflare Workers）
 └─ README.md
 ```
+
+Cloudflareの設定は`../ins`で管理する。
 
 ## セットアップ
 
@@ -26,18 +27,4 @@ pnpm --dir muzzle install
 pnpm --dir growl db:migrate:local
 pnpm --dir growl dev    # ターミナル 1
 pnpm --dir muzzle dev   # ターミナル 2（http://localhost:3000）
-```
-
-## コマンド
-
-```
-docker exec -it inusidian-db mysql -u root -ppass
-
-docker exec -it inusidian-db mysql -u user -ppass
-
-docker logs -f inusidian-api
-
-curl http://localhost:5000/v2/inusidian/tags/list
-
-docker pull localhost:5000/inusidian:api-1.6.0
 ```
