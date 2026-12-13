@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# コミット対象（staged）のファイルを各パッケージの Prettier で整形する。
+# 有効化: git config core.hooksPath .githooks
+#
+# - 全体が staged のファイル: 整形して再度 add する
+# - 一部だけ staged のファイル（git add -p など）: 未 staged の変更を巻き込まないよう整形はせず、
+#   未整形ならコミットを中止する
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+PACKAGES=(growl muzzle)
+EXT_RE='\.(ts|tsx|js|jsx|mjs|cjs|json|jsonc|css|md|yaml|yml)$'
+
+failed=0
+
+for pkg in "${PACKAGES[@]}"; do
+  files=()
+  while IFS= read -r -d '' f; do
+    [[ "$f" =~ $EXT_RE ]] && files+=("${f#"$pkg/"}")
+  done < <(git diff --cached --name-only --diff-filter=ACMR -z -- "$pkg/")
+  [ ${#files[@]} -eq 0 ] && continue
+
+  prettier="$REPO_ROOT/$pkg/node_modules/.bin/prettier"
+  if [ ! -x "$prettier" ]; then
+    echo "pre-commit: $pkg/node_modules に prettier がありません。'pnpm --dir $pkg install' を実行してください" >&2
+    exit 1
+  fi
+
+  full=()
+  partial=()
+  for f in "${files[@]}"; do
+    if git diff --quiet -- "$pkg/$f"; then full+=("$f"); else partial+=("$f"); fi
+  done
+
+  if [ ${#full[@]} -gt 0 ]; then
+    (cd "$REPO_ROOT/$pkg" && "$prettier" --write --ignore-unknown --log-level warn -- "${full[@]}")
+    (cd "$REPO_ROOT/$pkg" && git add -- "${full[@]}")
+  fi
+
+  if [ ${#partial[@]} -gt 0 ]; then
+    if ! (cd "$REPO_ROOT/$pkg" && "$prettier" --check --ignore-unknown --log-level warn -- "${partial[@]}"); then
+      echo "pre-commit: 一部だけ staged のファイルが未整形です。整形してから add し直してください: ${partial[*]/#/$pkg/}" >&2
+      failed=1
+    fi
+  fi
+done
+
+exit $failed

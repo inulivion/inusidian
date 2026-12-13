@@ -1,0 +1,4 @@
+# 生成物
+worker-configuration.d.ts
+migrations/
+pnpm-lock.yaml

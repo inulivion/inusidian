@@ -5,12 +5,20 @@
 ```
 inusidian
 ├─ .github/workflows
-├─ growl    # バックエンド
-├─ kennel   # DB
+├─ growl    # バックエンド（Hono + D1 on Cloudflare Workers）
 ├─ leash    # スクリプト用
 ├─ muzzle   # フロントエンド
 └─ README.md
 ```
+
+## セットアップ
+
+```sh
+pnpm --dir growl install   # prepare で git hook（.githooks/pre-commit）が有効になる
+pnpm --dir muzzle install
+```
+
+コミット時に `.githooks/pre-commit` が growl / muzzle の staged ファイルを各パッケージの Prettier で整形する。
 
 ## コマンド
 
