@@ -30,8 +30,8 @@
         {
           "binding": "DB",
           "database_name": "inusidian-dev",
-          // TODO: ins/terraform で作成した D1 の ID に置き換える
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          // ins/terraform の d1_inusidian.tf で作成（terraform output inusidian_dev_d1_id）
+          "database_id": "c563064f-6285-4f4e-b457-bdebb13e381d",
           "migrations_dir": "migrations",
         },
       ],
@@ -45,8 +45,8 @@
         {
           "binding": "DB",
           "database_name": "inusidian-prod",
-          // TODO: ins/terraform で作成した D1 の ID に置き換える
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          // ins/terraform の d1_inusidian.tf で作成（terraform output inusidian_prod_d1_id）
+          "database_id": "4f42646c-ef85-4ef5-aa94-069168268672",
           "migrations_dir": "migrations",
         },
       ],
