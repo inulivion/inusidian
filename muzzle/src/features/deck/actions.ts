@@ -1,29 +1,24 @@
 "use server";
 
-import { IODeckData, PostDeckFormData } from "./types";
-import { fetcher } from "@/util/fetcher";
+import { api, toResult } from "@/lib/api";
+import type { CreateDeckInput, DeckIo, UpdateDeckInput } from "./types";
 
-// デッキを作成
-export async function postDeck(data: PostDeckFormData) {
-  return await fetcher.post(`/decks/create`, data);
+export async function createDeck(json: CreateDeckInput) {
+  return toResult(api.decks.$post({ json }));
 }
 
-// デッキを更新
-export async function putDeck(data: PostDeckFormData) {
-  return await fetcher.put(`/decks/update`, data);
+export async function updateDeck(deckId: string, json: UpdateDeckInput) {
+  return toResult(api.decks[":deckId"].$patch({ param: { deckId }, json }));
 }
 
-// デッキを削除
-export async function deleteDeck(id: number) {
-  return await fetcher.delete(`/decks/${id}`);
+export async function deleteDeck(deckId: string) {
+  return toResult(api.decks[":deckId"].$delete({ param: { deckId } }));
 }
 
-// デッキをエクスポート
-export async function exportDeck(id: number) {
-  return await fetcher.get(`/decks/${id}/export`);
+export async function exportDeck(deckId: string) {
+  return toResult(api.decks[":deckId"].export.$get({ param: { deckId } }));
 }
 
-// デッキをインポート
-export async function importDeck(data: IODeckData) {
-  return await fetcher.post(`/decks/import`, data);
+export async function importDeck(json: DeckIo) {
+  return toResult(api.decks.import.$post({ json }));
 }

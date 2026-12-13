@@ -1,35 +1,14 @@
-import { Deck } from "../deck/types";
+import type { InferRequestType, InferResponseType } from "hono/client";
+import type { api } from "@/lib/api";
 
-export type CardField = {
-  id: number;
-  fieldName: string;
-  fieldType: string;
-  deck: Deck;
-};
+type Cards = (typeof api.decks)[":deckId"]["cards"];
 
-export type Card = {
-  id: number;
-  deckId: number;
-  deck: Deck;
-  cardValues: CardValue[];
-  successCount: number;
-  reviewInterval: number;
-  nextReviewDate: string;
-  createdAt: string;
-};
+/** カード（一覧・復習で使う形） */
+export type Card = InferResponseType<Cards["$get"], 200>[number];
 
-export type CardValue = {
-  id: number;
-  card: Card;
-  field: CardField;
-  content: string;
-};
+/** カードの詳細（前後のカード ID を含む） */
+export type CardDetail = InferResponseType<Cards[":cardId"]["$get"], 200>;
 
-export type PostCardFormData = {
-  cardId?: number;
-  deckId?: number;
-  values: {
-    cardFieldId: number;
-    content: string;
-  }[];
-};
+export type CardValuesInput = InferRequestType<
+  Cards["$post"]
+>["json"]["values"];

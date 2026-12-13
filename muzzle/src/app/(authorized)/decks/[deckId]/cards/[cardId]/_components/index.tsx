@@ -2,7 +2,7 @@
 
 import CardModal from "@/features/card/components/CardModal";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/features/card/types";
+import type { CardDetail } from "@/features/card/types";
 import {
   Accordion,
   AccordionContent,
@@ -15,15 +15,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Info, Edit, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card as CardUi } from "@/components/ui/card";
 
-export const CardPage = ({
-  card,
-  nextCardId,
-  prevCardId,
-}: {
-  card: Card;
-  nextCardId: string;
-  prevCardId: string;
-}) => {
+export const CardPage = ({ card }: { card: CardDetail }) => {
   const [open, setOpen] = useState(false);
   const handleOpen = () => {
     setOpen(true);
@@ -100,10 +92,10 @@ export const CardPage = ({
       <CardModal open={open} handleClose={handleClose} card={card} />
 
       <div className="mt-4 flex w-full max-w-2xl items-center justify-between">
-        {prevCardId !== "" ? (
+        {card.prevId ? (
           <Button
             component={Link}
-            href={`/decks/${card.deckId}/cards/${prevCardId}`}
+            href={`/decks/${card.deckId}/cards/${card.prevId}`}
             buttonDesign="secondary"
             variant="outlined"
             className="flex items-center gap-2"
@@ -114,10 +106,10 @@ export const CardPage = ({
         ) : (
           <div />
         )}
-        {nextCardId !== "" ? (
+        {card.nextId ? (
           <Button
             component={Link}
-            href={`/decks/${card.deckId}/cards/${nextCardId}`}
+            href={`/decks/${card.deckId}/cards/${card.nextId}`}
             buttonDesign="secondary"
             variant="outlined"
             className="flex items-center gap-2"

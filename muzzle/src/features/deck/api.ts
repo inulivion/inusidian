@@ -1,11 +1,11 @@
-import { fetcher } from "@/util/fetcher";
+import "server-only";
 
-// ユーザーのデッキ一覧を取得
-export async function getAllDecks() {
-  return await fetcher.get(`/decks`);
+import { api, query } from "@/lib/api";
+
+export async function getDecks() {
+  return query(api.decks.$get());
 }
 
-// デッキを取得
-export async function getDeck(id: number) {
-  return await fetcher.get(`/decks/${id}`);
+export async function getDeck(deckId: string) {
+  return query(api.decks[":deckId"].$get({ param: { deckId } }));
 }

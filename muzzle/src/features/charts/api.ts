@@ -1,13 +1,19 @@
-import { fetcher } from "@/util/fetcher";
+import "server-only";
+
+import { api, query } from "@/lib/api";
 
 export async function getLearningHistory() {
-  return await fetcher.get("/stats/learning-history");
+  return query(api.stats["learning-history"].$get());
 }
 
 export async function getCardDistribution() {
-  return await fetcher.get("/stats/card-distribution");
+  return query(api.stats["card-distribution"].$get());
 }
 
 export async function getStudiedDays(year: number, month: number) {
-  return await fetcher.get(`/stats/studied-days?year=${year}&month=${month}`);
+  return query(
+    api.stats["studied-days"].$get({
+      query: { year: String(year), month: String(month) },
+    }),
+  );
 }

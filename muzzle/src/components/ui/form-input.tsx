@@ -1,19 +1,21 @@
-import * as React from "react"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
-export interface FormInputProps
-  extends Omit<React.ComponentProps<"input">, "id"> {
-  label: string
-  name: string
-  error?: string
-  helperText?: string
+export interface FormInputProps extends Omit<
+  React.ComponentProps<"input">,
+  "id"
+> {
+  label: string;
+  name: string;
+  error?: string;
+  helperText?: string;
 }
 
 const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
   ({ label, name, error, helperText, className, ...props }, ref) => {
-    const inputId = React.useId()
+    const inputId = React.useId();
 
     return (
       <div className={cn("flex flex-col gap-1.5", className)}>
@@ -27,10 +29,12 @@ const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
           data-slot="form-input"
           className={cn(
             "rounded-lg border-[#9E9E9E] px-4 py-2.5 text-sm",
-            error && "border-destructive"
+            error && "border-destructive",
           )}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error || helperText ? `${inputId}-description` : undefined}
+          aria-describedby={
+            error || helperText ? `${inputId}-description` : undefined
+          }
           {...props}
         />
         {(error || helperText) && (
@@ -38,18 +42,17 @@ const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
             id={`${inputId}-description`}
             className={cn(
               "text-xs",
-              error ? "text-destructive" : "text-muted-foreground"
+              error ? "text-destructive" : "text-muted-foreground",
             )}
           >
             {error || helperText}
           </p>
         )}
       </div>
-    )
-  }
-)
+    );
+  },
+);
 
-FormInput.displayName = "FormInput"
+FormInput.displayName = "FormInput";
 
-export { FormInput }
-
+export { FormInput };

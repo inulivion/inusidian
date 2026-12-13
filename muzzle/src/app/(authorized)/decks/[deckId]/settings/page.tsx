@@ -2,14 +2,12 @@ import DeckSettingsPage from "@/app/(authorized)/decks/[deckId]/settings/_compon
 import { getDeck } from "@/features/deck/api";
 
 type Params = {
-  params: Promise<{ deckId: number }>;
+  params: Promise<{ deckId: string }>;
 };
 
 export default async function DeckSettings({ params }: Params) {
   const { deckId } = await params;
-  const deckResponse = await getDeck(deckId);
+  const deck = await getDeck(deckId);
 
-  if (deckResponse.error) return;
-
-  return <DeckSettingsPage deck={deckResponse.body} />;
+  return <DeckSettingsPage deck={deck} />;
 }

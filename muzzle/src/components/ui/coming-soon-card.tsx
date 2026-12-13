@@ -1,10 +1,9 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-export interface ComingSoonCardProps
-  extends React.HTMLAttributes<HTMLDivElement> {
-  imageSrc: string
-  imageAlt: string
+export interface ComingSoonCardProps extends React.HTMLAttributes<HTMLDivElement> {
+  imageSrc: string;
+  imageAlt: string;
 }
 
 const ComingSoonCard = React.forwardRef<HTMLDivElement, ComingSoonCardProps>(
@@ -13,25 +12,24 @@ const ComingSoonCard = React.forwardRef<HTMLDivElement, ComingSoonCardProps>(
       <div
         ref={ref}
         className={cn(
-          "flex justify-center items-center w-full h-60 shadow-[0_20px_40px_rgba(0,0,0,0.1)] rounded-2xl bg-white text-[#888] relative",
-          className
+          "relative flex h-60 w-full items-center justify-center rounded-2xl bg-white text-[#888] shadow-[0_20px_40px_rgba(0,0,0,0.1)]",
+          className,
         )}
         {...props}
       >
         <img
           src={imageSrc}
           alt={imageAlt}
-          className="max-w-full max-h-full object-contain object-center block blur-sm"
+          className="block max-h-full max-w-full object-contain object-center blur-sm"
         />
-        <div className="absolute inset-0 flex justify-center items-center pointer-events-none bg-white/50">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/50">
           <p>Coming soon...</p>
         </div>
       </div>
-    )
-  }
-)
+    );
+  },
+);
 
-ComingSoonCard.displayName = "ComingSoonCard"
+ComingSoonCard.displayName = "ComingSoonCard";
 
-export { ComingSoonCard }
-
+export { ComingSoonCard };

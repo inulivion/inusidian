@@ -1,8 +1,7 @@
 "use client";
 
-import { deleteDeck, exportDeck } from "@/features/deck/actions";
-import { putDeck } from "@/features/deck/actions";
-import { Deck } from "@/features/deck/types";
+import { deleteDeck, exportDeck, updateDeck } from "@/features/deck/actions";
+import type { DeckDetail } from "@/features/deck/types";
 import { ChangeEvent, FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -11,12 +10,11 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
 type Props = {
-  deck: Deck;
+  deck: DeckDetail;
 };
 
 export default function DeckSettingsPage({ deck }: Props) {
   const [formData, setFormData] = useState({
-    deckId: deck.id,
     deckName: deck.deckName,
     deckDescription: deck.deckDescription,
     cardFields: deck.cardFields.map((field) => ({
@@ -48,18 +46,31 @@ export default function DeckSettingsPage({ deck }: Props) {
   const handleSubmit = async (e: FormEvent<Element>) => {
     e.preventDefault();
 
-    const { error } = await putDeck(formData);
-    if (!error) {
+    const result = await updateDeck(deck.id, {
+      deckName: formData.deckName,
+      deckDescription: formData.deckDescription,
+      cardFields: formData.cardFields.map(({ fieldId, fieldName }) => ({
+        fieldId,
+        fieldName,
+      })),
+    });
+    if (result.ok) {
       toast.success("デッキを更新しました");
+    } else {
+      toast.error(result.message);
     }
   };
 
   // デッキをエクスポート
   const handleExport = async () => {
-    const { body } = await exportDeck(deck.id);
+    const result = await exportDeck(deck.id);
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
+    }
 
     // JSONファイルとしてダウンロード
-    const blob = new Blob([JSON.stringify(body, null, 2)], {
+    const blob = new Blob([JSON.stringify(result.data, null, 2)], {
       type: "application/json",
     });
     const url = window.URL.createObjectURL(blob);
@@ -78,15 +89,19 @@ export default function DeckSettingsPage({ deck }: Props) {
   // デッキを削除
   const handleDelete = async () => {
     if (confirm("デッキを削除しますか？")) {
-      await deleteDeck(deck.id);
-      router.push("/decks");
+      const result = await deleteDeck(deck.id);
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      router.push("/home");
     }
   };
 
   return (
     <>
-      <div className="flex flex-col md:flex-row justify-between mb-2">
-        <h3 className="text-xl font-semibold mb-2 md:mb-0">デッキ基本情報</h3>
+      <div className="mb-2 flex flex-col justify-between md:flex-row">
+        <h3 className="mb-2 text-xl font-semibold md:mb-0">デッキ基本情報</h3>
         <Button buttonDesign="secondary" onClick={handleExport}>
           デッキをエクスポート
         </Button>
@@ -117,12 +132,12 @@ export default function DeckSettingsPage({ deck }: Props) {
           />
         </div>
 
-        <h3 className="text-xl font-semibold mt-4 mb-2">
+        <h3 className="mt-4 mb-2 text-xl font-semibold">
           カードのフィールドを設定
         </h3>
 
         {formData.cardFields.map((field, index) => (
-          <div key={index} className="flex flex-col gap-1 max-w-[300px]">
+          <div key={index} className="flex max-w-[300px] flex-col gap-1">
             <Label htmlFor={`field-${index}`}>
               {field.fieldType === "primary" || field.fieldType === "front"
                 ? "表"
@@ -141,7 +156,7 @@ export default function DeckSettingsPage({ deck }: Props) {
         <Button
           buttonDesign="secondary"
           type="submit"
-          className="max-w-[300px] mt-2"
+          className="mt-2 max-w-[300px]"
         >
           更新
         </Button>

@@ -66,14 +66,14 @@ export const PieChart = ({ data }: Props) => {
 
   return (
     <Card className="h-full gap-0">
-      <CardHeader className="items-center mt-4 pb-0">
+      <CardHeader className="mt-4 items-center pb-0">
         <CardTitle>統計</CardTitle>
       </CardHeader>
 
       <CardContent className="flex-1 pb-0">
         <ChartContainer
           config={chartConfig}
-          className="mx-auto w-full h-60 aspect-squar"
+          className="aspect-squar mx-auto h-60 w-full"
         >
           <ReChartsPieChart>
             <ChartTooltip

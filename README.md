@@ -5,23 +5,26 @@
 ```
 inusidian
 ├─ .github/workflows
-├─ growl    # バックエンド
-├─ kennel   # DB
-├─ leash    # スクリプト用
-├─ muzzle   # フロントエンド
+├─ growl    # バックエンド（Hono + D1 on Cloudflare Workers）
+├─ muzzle   # フロントエンド（Next.js on vinext / Cloudflare Workers）
 └─ README.md
 ```
 
-## コマンド
+Cloudflareの設定は`../ins`で管理する。
 
+## セットアップ
+
+```sh
+pnpm --dir growl install   # prepare で git hook（.githooks/pre-commit）が有効になる
+pnpm --dir muzzle install
 ```
-docker exec -it inusidian-db mysql -u root -ppass
 
-docker exec -it inusidian-db mysql -u user -ppass
+コミット時に `.githooks/pre-commit` が growl / muzzle の staged ファイルを各パッケージの Prettier で整形する。
 
-docker logs -f inusidian-api
+## ローカル開発
 
-curl http://localhost:5000/v2/inusidian/tags/list
-
-docker pull localhost:5000/inusidian:api-1.6.0
+```sh
+pnpm --dir growl db:migrate:local
+pnpm --dir growl dev    # ターミナル 1
+pnpm --dir muzzle dev   # ターミナル 2（http://localhost:3000）
 ```

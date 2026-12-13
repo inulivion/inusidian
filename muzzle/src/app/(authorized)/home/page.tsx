@@ -3,7 +3,7 @@ import {
   getLearningHistory,
   getStudiedDays,
 } from "@/features/charts/api";
-import { getAllDecks } from "@/features/deck/api";
+import { getDecks } from "@/features/deck/api";
 import HomePage from "./_components";
 
 export default async function Home() {
@@ -11,12 +11,9 @@ export default async function Home() {
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth(); // 0始まり
 
-  const decksResponse = await getAllDecks();
-  if (decksResponse.error) return;
-  const decks = decksResponse.body;
-
-  const [learningHistoryResponse, cardDistributionResponse, studiedDaysResponse] =
+  const [decks, learningHistory, cardDistribution, studiedDays] =
     await Promise.all([
+      getDecks(),
       getLearningHistory(),
       getCardDistribution(),
       getStudiedDays(currentYear, currentMonth + 1), // バックエンドは1始まり
@@ -25,9 +22,9 @@ export default async function Home() {
   return (
     <HomePage
       decks={decks}
-      learningHistory={learningHistoryResponse.body}
-      cardDistribution={cardDistributionResponse.body}
-      studiedDays={studiedDaysResponse.body?.studiedDays}
+      learningHistory={learningHistory}
+      cardDistribution={cardDistribution}
+      studiedDays={studiedDays.studiedDays}
       currentYear={currentYear}
       currentMonth={currentMonth}
     />

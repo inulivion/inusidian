@@ -2,14 +2,12 @@ import CreateCardPage from "@/app/(authorized)/decks/[deckId]/cards/create/_comp
 import { getDeck } from "@/features/deck/api";
 
 type Params = {
-  params: Promise<{ deckId: number }>;
+  params: Promise<{ deckId: string }>;
 };
 
 export default async function CreateCard({ params }: Params) {
   const { deckId } = await params;
-  const deckResponse = await getDeck(deckId);
+  const deck = await getDeck(deckId);
 
-  if (deckResponse.error) return;
-
-  return <CreateCardPage deck={deckResponse.body} />;
+  return <CreateCardPage deck={deck} />;
 }

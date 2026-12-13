@@ -33,7 +33,7 @@ const buttonVariants = cva(
       variant: "default",
       size: "default",
     },
-  }
+  },
 );
 
 function ButtonBase({
@@ -86,13 +86,13 @@ export const Button = ({
         ? "bg-gradient-to-b from-[#40c4ff] to-[#2962ff] text-white border-none hover:opacity-90"
         : "bg-white text-black border border-black hover:bg-gray-100"
       : variant === "contained"
-      ? "bg-gradient-to-b from-[#263238] to-[#000000] text-white border-none hover:opacity-90"
-      : "bg-white text-black border border-black hover:bg-gray-100";
+        ? "bg-gradient-to-b from-[#263238] to-[#000000] text-white border-none hover:opacity-90"
+        : "bg-white text-black border border-black hover:bg-gray-100";
 
   const buttonClassName = cn(
     "px-5 py-1.5 rounded-lg text-sm font-medium transition-all",
     baseClasses,
-    className
+    className,
   );
 
   if (component === Link && href) {

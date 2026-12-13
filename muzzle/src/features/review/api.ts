@@ -1,6 +1,13 @@
-import { fetcher } from "@/util/fetcher";
+import "server-only";
 
-// レビュー対象カード一覧を取得
-export async function getReviewCards(deckId: number) {
-  return await fetcher.get(`/cards/review/${deckId}`);
+import { api, query } from "@/lib/api";
+
+/** 今日復習するカード */
+export async function getDueCards(deckId: string) {
+  return query(
+    api.decks[":deckId"].cards.$get({
+      param: { deckId },
+      query: { due: "true" },
+    }),
+  );
 }

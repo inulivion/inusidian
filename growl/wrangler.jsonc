@@ -1,0 +1,55 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // トップレベルはローカル開発用（wrangler dev / vitest）。デプロイは必ず --env dev|prod を指定する
+  "name": "inusidian-growl",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // muzzle から Service Binding 経由でのみ呼ばれるため公開しない
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "AUTH0_ISSUER": "https://chihuahuawashawasha.jp.auth0.com/",
+    "AUTH0_AUDIENCE": "https://api.inusidian.com",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "inusidian-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "env": {
+    "dev": {
+      "vars": {
+        "AUTH0_ISSUER": "https://chihuahuawashawasha.jp.auth0.com/",
+        "AUTH0_AUDIENCE": "https://api.inusidian.com",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "inusidian-dev",
+          // ins/terraform の d1_inusidian.tf で作成（terraform output inusidian_dev_d1_id）
+          "database_id": "c563064f-6285-4f4e-b457-bdebb13e381d",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+    "prod": {
+      "vars": {
+        "AUTH0_ISSUER": "https://chihuahuawashawasha.jp.auth0.com/",
+        "AUTH0_AUDIENCE": "https://api.inusidian.com",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "inusidian-prod",
+          // ins/terraform の d1_inusidian.tf で作成（terraform output inusidian_prod_d1_id）
+          "database_id": "4f42646c-ef85-4ef5-aa94-069168268672",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+  },
+}

@@ -1,19 +1,31 @@
 "use server";
 
-import { PostCardFormData } from "./types";
-import { fetcher } from "@/util/fetcher";
+import { api, toResult } from "@/lib/api";
+import type { CardValuesInput } from "./types";
 
-// カードを作成
-export async function postCard(data: PostCardFormData) {
-  return await fetcher.post(`/cards/create`, data);
+export async function createCard(deckId: string, values: CardValuesInput) {
+  return toResult(
+    api.decks[":deckId"].cards.$post({ param: { deckId }, json: { values } }),
+  );
 }
 
-// カードを更新
-export async function updateCard(data: PostCardFormData) {
-  return await fetcher.put(`/cards/update`, data);
+export async function updateCard(
+  deckId: string,
+  cardId: string,
+  values: CardValuesInput,
+) {
+  return toResult(
+    api.decks[":deckId"].cards[":cardId"].$patch({
+      param: { deckId, cardId },
+      json: { values },
+    }),
+  );
 }
 
-// カードを削除
-export async function deleteCard(id: number) {
-  return await fetcher.delete(`/cards/${id}`);
+export async function deleteCard(deckId: string, cardId: string) {
+  return toResult(
+    api.decks[":deckId"].cards[":cardId"].$delete({
+      param: { deckId, cardId },
+    }),
+  );
 }
