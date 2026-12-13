@@ -1,6 +1,6 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
 const headingVariants = cva("font-bold", {
   variants: {
@@ -14,17 +14,18 @@ const headingVariants = cva("font-bold", {
   defaultVariants: {
     variant: "h1",
   },
-})
+});
 
 export interface HeadingProps
-  extends React.HTMLAttributes<HTMLHeadingElement>,
+  extends
+    React.HTMLAttributes<HTMLHeadingElement>,
     VariantProps<typeof headingVariants> {
-  as?: "h1" | "h2" | "h3" | "h4"
+  as?: "h1" | "h2" | "h3" | "h4";
 }
 
 const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(
   ({ className, variant = "h1", as, ...props }, ref) => {
-    const Component = as || variant || "h1"
+    const Component = as || variant || "h1";
 
     return (
       <Component
@@ -33,11 +34,10 @@ const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(
         className={cn(headingVariants({ variant }), className)}
         {...props}
       />
-    )
-  }
-)
+    );
+  },
+);
 
-Heading.displayName = "Heading"
+Heading.displayName = "Heading";
 
-export { Heading, headingVariants }
-
+export { Heading, headingVariants };

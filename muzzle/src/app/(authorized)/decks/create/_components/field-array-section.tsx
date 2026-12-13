@@ -21,7 +21,7 @@ export function FieldArraySection({
   return (
     <div className="flex-1">
       {fields.map((field, index) => (
-        <div key={index} className="flex items-end gap-2 mb-2">
+        <div key={index} className="mb-2 flex items-end gap-2">
           <FormInput
             label={`${labelPrefix}${index + 1}*`}
             type="text"
@@ -36,19 +36,19 @@ export function FieldArraySection({
             <button
               type="button"
               onClick={onAddField}
-              className="mb-2 p-2 text-[#9E9E9E] hover:text-foreground cursor-pointer transition-colors"
+              className="hover:text-foreground mb-2 cursor-pointer p-2 text-[#9E9E9E] transition-colors"
               aria-label="フィールドを追加"
             >
-              <Plus className="w-6 h-6" />
+              <Plus className="h-6 w-6" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => onRemoveField(index)}
-              className="mb-2 p-2 text-[#9E9E9E] hover:text-foreground cursor-pointer transition-colors"
+              className="hover:text-foreground mb-2 cursor-pointer p-2 text-[#9E9E9E] transition-colors"
               aria-label="フィールドを削除"
             >
-              <X className="w-6 h-6" />
+              <X className="h-6 w-6" />
             </button>
           )}
         </div>
@@ -56,4 +56,3 @@ export function FieldArraySection({
     </div>
   );
 }
-

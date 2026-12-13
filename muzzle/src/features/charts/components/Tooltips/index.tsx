@@ -33,7 +33,7 @@ export const Tooltips = ({ data }: Props) => {
       </CardHeader>
 
       <CardContent>
-        <ChartContainer config={chartConfig} className="w-full h-60">
+        <ChartContainer config={chartConfig} className="h-60 w-full">
           <BarChart data={data}>
             <XAxis
               dataKey="date"
